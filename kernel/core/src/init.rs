@@ -51,6 +51,7 @@ fn init() {
     crate::process::init();
     crate::fs::init();
     crate::security::init();
+    crate::diag_watchdog::spawn();
 }
 
 fn init_on_each_cpu() {

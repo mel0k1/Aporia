@@ -61,6 +61,8 @@ pub mod util;
 mod vdso;
 pub mod vm;
 
+mod diag_watchdog;
+
 /// Boots the Asterinas core kernel.
 pub fn boot() {
     init::main();
