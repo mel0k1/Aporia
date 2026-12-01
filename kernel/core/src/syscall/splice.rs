@@ -76,6 +76,11 @@ pub(super) fn sys_splice(
         fd_in, off_in_ptr, fd_out, off_out_ptr, len, flags
     );
 
+    info!(
+        "SPLICE-ARGS: fd_in = {}, fd_out = {}, len = 0x{:x}, flags = 0x{:x}, off_in_ptr = {}, off_out_ptr = {}",
+        fd_in, fd_out, len, flags, off_in_ptr != 0, off_out_ptr != 0
+    );
+
     if flags & !ALL_SPLICE_F != 0 {
         return Err(errno!(EINVAL, "invalid splice flags"));
     }
@@ -117,6 +122,11 @@ pub(super) fn sys_splice(
         while total_len < len {
             let chunk_len = (len - total_len).min(COPY_BUF_LEN);
 
+            info!(
+                "SPLICE-ITER: total = 0x{:x}, chunk = 0x{:x}, in_off = {:?}, out_off = {:?}",
+                total_len, chunk_len, in_offset, out_offset
+            );
+
             let read_res = match in_offset {
                 Some(offset) => in_file.read_bytes_at(offset, &mut buf[..chunk_len]),
                 None => in_file.read_bytes(&mut buf[..chunk_len]),
@@ -125,6 +135,7 @@ pub(super) fn sys_splice(
             let read_len = match read_res {
                 Ok(len) => len,
                 Err(err) => {
+                    info!("SPLICE-READ-ERR: {:?}", err);
                     if total_len > 0 {
                         warn!("error occurs when trying to read fd_in: {:?}", err);
                         break;
@@ -132,6 +143,8 @@ pub(super) fn sys_splice(
                     return Err(err);
                 }
             };
+
+            info!("SPLICE-READ: got 0x{:x}", read_len);
 
             if read_len == 0 {
                 break;
@@ -144,6 +157,7 @@ pub(super) fn sys_splice(
 
             match write_res {
                 Ok(written_len) => {
+                    info!("SPLICE-WRITE: wrote 0x{:x}", written_len);
                     total_len += written_len;
                     if let Some(offset) = in_offset.as_mut() {
                         *offset += written_len;
