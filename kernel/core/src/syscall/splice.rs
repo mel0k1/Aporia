@@ -104,6 +104,12 @@ pub(super) fn sys_splice(
     let mut in_offset = read_offset(&in_file, off_in_ptr, &user_space)?;
     let out_offset = read_offset(&out_file, off_out_ptr, &user_space)?;
 
+    info!(
+        "SPLICE-FDS: in_pipe_counts = {:?}, out_pipe_counts = {:?}",
+        get_pipe(&in_file).and_then(|p| p.peer_counts()),
+        get_pipe(&out_file).and_then(|p| p.peer_counts()),
+    );
+
     let origin_in_offset = if in_offset.is_none() {
         in_file.seek(SeekFrom::Current(0)).ok()
     } else {

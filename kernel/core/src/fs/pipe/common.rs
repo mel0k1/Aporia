@@ -262,6 +262,16 @@ impl Pipe {
             .unwrap_or(0)
     }
 
+    /// Returns `(num_readers, num_writers)` of the live pipe object, if any.
+    pub(crate) fn peer_counts(&self) -> Option<(usize, usize)> {
+        self.pipe.lock().pipe_obj.upgrade().map(|pipe_obj| {
+            (
+                pipe_obj.num_reader.load(Ordering::Relaxed),
+                pipe_obj.num_writer.load(Ordering::Relaxed),
+            )
+        })
+    }
+
     /// Opens the named pipe with the specified access mode and status flags.
     ///
     /// Returns a handle that implements `PerOpenFileOps` for performing I/O operations.
