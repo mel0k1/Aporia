@@ -27,6 +27,10 @@ pub(super) fn sys_statx(
     let flags =
         StatxFlags::from_bits(flags).ok_or_else(|| errno!(EINVAL, "invalid statx flags"))?;
     let mask = StatxMask::from_bits_truncate(mask);
+    info!(
+        "STATX: dirfd = {}, filename = {:?}, flags = {:?}",
+        dirfd, filename, flags
+    );
     debug!(
         "dirfd = {}, filename = {:?}, flags = {:?}, mask = {:?}, statx_buf_ptr = 0x{:x}",
         dirfd, filename, flags, mask, statx_buf_ptr,
